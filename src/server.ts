@@ -1,10 +1,19 @@
-import dotenv from "dotenv";
+import { env } from "./config/env";
 import app from "./app";
+import { connectDB, initDB } from "./config/db";
 
-dotenv.config();
+const startServer = async (): Promise<void> => {
+  try {
+    await connectDB();
+    await initDB();
 
-const PORT = Number(process.env.PORT) || 5000;
+    app.listen(env.PORT, () => {
+      console.log(`EventHive Server is running on port ${env.PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+};
 
-app.listen(PORT, () => {
-  console.log(`EventHive Server is running on port ${PORT}`);
-});
+startServer();
